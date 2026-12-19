@@ -1,0 +1,468 @@
+// ===========================
+// AVATAR SLIDESHOW
+// ===========================
+const slides = document.querySelectorAll('.slide-img');
+let currentSlide = 0;
+
+if (slides.length > 0) {
+  slides[0].classList.add('active');
+
+  setInterval(() => {
+    slides[currentSlide].classList.remove('active');
+    currentSlide = (currentSlide + 1) % slides.length;
+    slides[currentSlide].classList.add('active');
+  }, 3500);
+}
+
+// ===========================
+// NAVBAR SCROLL & HAMBURGER
+// ===========================
+const navbar = document.getElementById('navbar');
+const hamburger = document.getElementById('hamburger');
+const navMenu = document.getElementById('navMenu');
+
+window.addEventListener('scroll', () => {
+  if (navbar) {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  }
+});
+
+if (hamburger && navMenu) {
+  hamburger.addEventListener('click', () => {
+    navMenu.classList.toggle('open');
+  });
+
+  document.querySelectorAll('.nav-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      navMenu.classList.remove('open');
+    });
+  });
+}
+
+// ===========================
+// 3D TILT PORTRAIT EFFECT
+// ===========================
+document.querySelectorAll('[data-tilt-3d]').forEach((card) => {
+  const maxTilt = 10;
+
+  card.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const rotateY = (x - 0.5) * maxTilt * 2;
+    const rotateX = (0.5 - y) * maxTilt * 2;
+
+    card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+  });
+
+  card.addEventListener('pointerleave', () => {
+    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+  });
+});
+
+// ===========================
+// TYPED TEXT EFFECT
+// ===========================
+const phrases = [
+  'Public Relations & Partnerships',
+  'Stakeholder & Partner Outreach',
+  'Marketing Enthusiast',
+  'Aspiring Business Analyst',
+];
+
+let phraseIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+const typedEl = document.getElementById('typedText');
+
+function typeEffect() {
+  if (!typedEl) return;
+  const current = phrases[phraseIndex];
+
+  if (isDeleting) {
+    typedEl.textContent = current.substring(0, charIndex - 1);
+    charIndex--;
+  } else {
+    typedEl.textContent = current.substring(0, charIndex + 1);
+    charIndex++;
+  }
+
+  if (!isDeleting && charIndex === current.length) {
+    setTimeout(() => { isDeleting = true; }, 1800);
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false;
+    phraseIndex = (phraseIndex + 1) % phrases.length;
+  }
+
+  setTimeout(typeEffect, isDeleting ? 55 : 95);
+}
+
+typeEffect();
+
+// ===========================
+// SCROLL REVEAL
+// ===========================
+const revealElements = document.querySelectorAll(
+  '.skill-bento-card, .subcard-cream, .subcard-amber, .project-card, .org-card, .journey-card, .contact-card'
+);
+
+revealElements.forEach((el) => el.classList.add('reveal'));
+
+const observer = new IntersectionObserver(
+  (entries) => {
+    let delayIdx = 0;
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const delay = Math.min(delayIdx * 60, 300);
+        delayIdx++;
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, delay);
+        observer.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.08 }
+);
+
+revealElements.forEach((el) => observer.observe(el));
+
+// ===========================
+// ACTIVE NAV LINK ON SCROLL
+// ===========================
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+window.addEventListener('scroll', () => {
+  let current = 'home';
+  sections.forEach((section) => {
+    const top = section.getBoundingClientRect().top + window.scrollY - 140;
+    if (window.scrollY >= top) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  navLinks.forEach((link) => {
+    link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+  });
+});
+
+// ===========================
+// TAB SYSTEM
+// ===========================
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    const targetEl = document.getElementById(target);
+    if (!targetEl) return;
+
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+
+    btn.classList.add('active');
+    targetEl.classList.add('active');
+  });
+});
+
+// ===========================
+// PROJECT SCREENSHOT SLIDERS
+// ===========================
+const sliders = {
+  1: { index: 0, total: 4, trackId: 'pssTrack', dotsSelector: '#pssDots .pss-dot' },
+  2: { index: 0, total: 6, trackId: 'pssTrack2', dotsSelector: '#pssDots2 .pss-dot' },
+};
+
+function updateProjectSlider(id) {
+  const s = sliders[id];
+  const track = document.getElementById(s.trackId);
+  if (!track) return;
+  track.style.transform = `translateX(-${s.index * 100}%)`;
+  document.querySelectorAll(s.dotsSelector).forEach((dot, i) => {
+    dot.classList.toggle('active', i === s.index);
+  });
+}
+
+function stepProjectSlider(id, dir) {
+  const s = sliders[id];
+  s.index = (s.index + dir + s.total) % s.total;
+  updateProjectSlider(id);
+}
+
+function setProjectSlider(id, i) {
+  sliders[id].index = i;
+  updateProjectSlider(id);
+}
+
+// Keep HTML onclick handlers working cleanly
+function slideProject(dir) { stepProjectSlider(1, dir); }
+function goToSlide(i) { setProjectSlider(1, i); }
+function slideProject2(dir) { stepProjectSlider(2, dir); }
+function goToSlide2(i) { setProjectSlider(2, i); }
+
+// ===========================
+// LIGHTBOX
+// ===========================
+function openLightbox(src, caption) {
+  const lb = document.getElementById('lightbox');
+  if (!lb) return;
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption || '';
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(e) {
+  if (e && e.target.classList.contains('lightbox-img')) return;
+  const lb = document.getElementById('lightbox');
+  if (!lb) return;
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// ===========================
+// CONTACT FORM SUBMISSION & STATUS FEEDBACK
+// ===========================
+const params = new URLSearchParams(window.location.search);
+const formStatus = document.getElementById('formStatus');
+if (formStatus && params.has('sent')) {
+  if (params.get('sent') === '1') {
+    formStatus.textContent = 'Message sent successfully. Thank you for reaching out!';
+    formStatus.className = 'form-status success';
+  } else {
+    formStatus.textContent = 'Failed to send message. Please email directly instead.';
+    formStatus.className = 'form-status error';
+  }
+}
+
+const contactForm = document.getElementById('contactForm');
+const contactSubmitBtn = document.getElementById('contactSubmitBtn');
+if (contactForm && formStatus) {
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = contactForm.querySelector('[name="name"]').value.trim();
+    const email = contactForm.querySelector('[name="email"]').value.trim();
+    const subject = contactForm.querySelector('[name="subject"]').value.trim();
+    const message = contactForm.querySelector('[name="message"]').value.trim();
+    const btnText = contactSubmitBtn ? contactSubmitBtn.querySelector('.btn-text') : null;
+
+    if (!name || !email || !subject || !message) {
+      formStatus.textContent = 'Please complete all fields before sending.';
+      formStatus.className = 'form-status error';
+      return;
+    }
+
+    // FormSubmit requires http/https origin; when opened directly via file://, fall back to pre-filled mailto
+    if (window.location.protocol === 'file:') {
+      const mailtoUrl =
+        'mailto:nizhamakramfaqih14@gmail.com' +
+        `?subject=${encodeURIComponent(`[Portfolio] ${subject}`)}` +
+        `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
+      window.location.href = mailtoUrl;
+      formStatus.textContent =
+        'Opening your email app (file:// local preview). When hosted via Live Server, GitHub Pages, or Vercel, messages send straight to Gmail automatically.';
+      formStatus.className = 'form-status success';
+      return;
+    }
+
+    const web3Key = (contactForm.dataset.web3formsKey || '').trim();
+
+    // Without a Web3Forms key, submit directly via standard FormSubmit POST with _next redirect back to #contact?sent=1
+    // (FormSubmit's /ajax/ endpoint frequently stalls on localhost/relays)
+    if (!web3Key) {
+      const nextInput = document.getElementById('formNextUrl');
+      if (nextInput) {
+        nextInput.value = `${window.location.origin}${window.location.pathname}?sent=1#contact`;
+      }
+      if (btnText) btnText.textContent = 'Redirecting...';
+      if (contactSubmitBtn) contactSubmitBtn.disabled = true;
+      contactForm.submit();
+      return;
+    }
+
+    if (contactSubmitBtn) contactSubmitBtn.disabled = true;
+    if (btnText) btnText.textContent = 'Sending...';
+    formStatus.textContent = '';
+    formStatus.className = 'form-status';
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const formData = new FormData();
+      formData.append('access_key', web3Key);
+      formData.append('name', name);
+      formData.append('email', email);
+      formData.append('subject', `Portfolio Contact: ${subject}`);
+      formData.append('message', message);
+
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: formData,
+        signal: controller.signal,
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        formStatus.textContent = 'Message sent directly to my Gmail inbox! Thank you for reaching out.';
+        formStatus.className = 'form-status success';
+        contactForm.reset();
+      } else {
+        throw new Error(data.message || 'Submission failed');
+      }
+    } catch (err) {
+      formStatus.textContent = 'Could not send right now. Please email nizhamakramfaqih14@gmail.com directly:';
+      formStatus.className = 'form-status error';
+
+      const actionsWrap = document.createElement('div');
+      actionsWrap.className = 'form-status-actions';
+
+      const mailtoLink = document.createElement('a');
+      mailtoLink.className = 'form-status-link';
+      mailtoLink.href =
+        'mailto:nizhamakramfaqih14@gmail.com' +
+        `?subject=${encodeURIComponent(`[Portfolio] ${subject}`)}` +
+        `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
+      mailtoLink.textContent = 'Open Email App';
+
+      actionsWrap.appendChild(mailtoLink);
+      formStatus.appendChild(actionsWrap);
+    } finally {
+      clearTimeout(timeoutId);
+      if (contactSubmitBtn) contactSubmitBtn.disabled = false;
+      if (btnText) btnText.textContent = 'Send Message';
+    }
+  });
+}
+
+// ===========================
+// INTRO THUMBNAIL + BACKGROUND AUDIO (MUTE TOGGLE)
+// ===========================
+const introOverlay = document.getElementById('introOverlay');
+const enterWithSoundBtn = document.getElementById('enterWithSound');
+const enterMutedBtn = document.getElementById('enterMuted');
+const bgMusic = document.getElementById('bgMusic');
+const soundToggle = document.getElementById('soundToggle');
+const soundLabel = document.getElementById('soundLabel');
+const soundIcon = document.getElementById('soundIcon');
+
+if (bgMusic && soundToggle && soundLabel) {
+  let userMuted = false;
+  let audioAvailable = true;
+  bgMusic.volume = 0.45;
+
+  const updateSoundUI = (playing) => {
+    soundToggle.classList.toggle('is-playing', playing && !userMuted);
+    soundToggle.classList.toggle('is-muted', userMuted || !playing);
+
+    if (soundIcon) {
+      soundIcon.className =
+        userMuted || !audioAvailable
+          ? 'bx bx-volume-mute sound-icon'
+          : 'bx bx-volume-full sound-icon';
+    }
+
+    if (!audioAvailable) {
+      soundLabel.textContent = 'ADD BGM.MP3';
+    } else if (userMuted) {
+      soundLabel.textContent = 'MUTED';
+    } else {
+      soundLabel.textContent = playing ? 'SOUND ON · MUTE' : 'PLAY SOUND';
+    }
+  };
+
+  const gestureEvents = ['pointerdown', 'click', 'touchend', 'keydown'];
+
+  const cleanupGestureListeners = () => {
+    gestureEvents.forEach((evt) => document.removeEventListener(evt, unlockOnGesture));
+  };
+
+  const tryStartAudio = () => {
+    if (userMuted || !audioAvailable) return;
+    bgMusic.muted = false;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          updateSoundUI(true);
+          cleanupGestureListeners();
+        })
+        .catch(() => {
+          updateSoundUI(false);
+        });
+    }
+  };
+
+  const unlockOnGesture = (e) => {
+    if (soundToggle.contains(e.target)) return;
+    if (introOverlay && !introOverlay.classList.contains('is-hidden')) return;
+    if (!userMuted && bgMusic.paused && audioAvailable) {
+      tryStartAudio();
+    }
+  };
+
+  const dismissIntro = () => {
+    document.body.classList.remove('intro-locked');
+    if (!introOverlay) return;
+    introOverlay.classList.add('is-hidden');
+    setTimeout(() => {
+      introOverlay.style.display = 'none';
+    }, 460);
+  };
+
+  bgMusic.addEventListener('error', () => {
+    audioAvailable = false;
+    updateSoundUI(false);
+    cleanupGestureListeners();
+  });
+
+  // Skip intro automatically if returning from contact form redirect (?sent=1)
+  if (params.has('sent') && introOverlay) {
+    document.body.classList.remove('intro-locked');
+    introOverlay.style.display = 'none';
+    introOverlay.classList.add('is-hidden');
+    updateSoundUI(false);
+    gestureEvents.forEach((evt) => document.addEventListener(evt, unlockOnGesture));
+  } else if (introOverlay && enterWithSoundBtn && enterMutedBtn) {
+    enterWithSoundBtn.addEventListener('click', () => {
+      userMuted = false;
+      tryStartAudio();
+      dismissIntro();
+    });
+
+    enterMutedBtn.addEventListener('click', () => {
+      userMuted = true;
+      bgMusic.muted = true;
+      bgMusic.pause();
+      updateSoundUI(false);
+      cleanupGestureListeners();
+      dismissIntro();
+    });
+  } else {
+    document.body.classList.remove('intro-locked');
+    tryStartAudio();
+    gestureEvents.forEach((evt) => document.addEventListener(evt, unlockOnGesture));
+  }
+
+  soundToggle.addEventListener('click', () => {
+    if (!audioAvailable) return;
+    if (bgMusic.paused || bgMusic.muted || userMuted) {
+      userMuted = false;
+      bgMusic.muted = false;
+      bgMusic.play().then(() => updateSoundUI(true)).catch(() => updateSoundUI(false));
+    } else {
+      userMuted = true;
+      bgMusic.muted = true;
+      bgMusic.pause();
+      updateSoundUI(false);
+    }
+  });
+}
