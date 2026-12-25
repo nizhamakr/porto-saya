@@ -40,12 +40,39 @@ if (hamburger && navMenu) {
 }
 
 // ===========================
-// 3D TILT PORTRAIT EFFECT
+// 3D DRAG-TO-SPIN & TILT PORTRAIT EFFECT
 // ===========================
+const heroSpinner = document.getElementById('heroSpinner');
 document.querySelectorAll('[data-tilt-3d]').forEach((card) => {
   const maxTilt = 10;
+  let isDragging = false;
+  let startX = 0;
+  let dragStartRotY = 0;
+  let currentRotY = 0;
+  let didDrag = false;
+
+  card.addEventListener('pointerdown', (e) => {
+    if (!heroSpinner) return;
+    isDragging = true;
+    didDrag = false;
+    startX = e.clientX;
+    dragStartRotY = currentRotY;
+    card.classList.add('is-dragging');
+    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    if (card.setPointerCapture) {
+      try { card.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
 
   card.addEventListener('pointermove', (e) => {
+    if (isDragging && heroSpinner) {
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) didDrag = true;
+      currentRotY = dragStartRotY + dx * 0.9;
+      heroSpinner.style.transform = `rotateY(${currentRotY.toFixed(1)}deg)`;
+      return;
+    }
+
     if (e.pointerType === 'touch') return;
     const rect = card.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
@@ -58,8 +85,24 @@ document.querySelectorAll('[data-tilt-3d]').forEach((card) => {
     card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
   });
 
+  const finishDrag = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    card.classList.remove('is-dragging');
+    if (!heroSpinner) return;
+
+    // Quick tap flips 180°; drag snaps smoothly to nearest front/back face (multiple of 180°)
+    currentRotY = didDrag ? Math.round(currentRotY / 180) * 180 : currentRotY + 180;
+    heroSpinner.style.transform = `rotateY(${currentRotY}deg)`;
+  };
+
+  card.addEventListener('pointerup', finishDrag);
+  card.addEventListener('pointercancel', finishDrag);
+
   card.addEventListener('pointerleave', () => {
-    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    if (!isDragging) {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    }
   });
 });
 

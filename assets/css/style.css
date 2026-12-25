@@ -1041,7 +1041,7 @@ section, header, footer, main, aside, .container {
   opacity: 0.78;
 }
 
-/* Hero Right Portrait (3D Spinning 360deg Double-Sided Card) */
+/* Hero Right Portrait (Interactive Drag-to-Spin 360deg Double-Sided Card) */
 .hero-col-portrait {
   display: flex;
   justify-content: flex-end;
@@ -1058,6 +1058,14 @@ section, header, footer, main, aside, .container {
   transform-style: preserve-3d;
   transition: transform 0.22s ease-out;
   will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-portrait-box.is-dragging {
+  cursor: grabbing;
 }
 
 .hero-portrait-spinner {
@@ -1065,16 +1073,11 @@ section, header, footer, main, aside, .container {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: portraitSpin360 9s linear infinite;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-portrait-box:hover .hero-portrait-spinner {
-  animation-play-state: paused;
-}
-
-@keyframes portraitSpin360 {
-  0% { transform: rotateY(0deg); }
-  100% { transform: rotateY(360deg); }
+.hero-portrait-box.is-dragging .hero-portrait-spinner {
+  transition: none;
 }
 
 .hero-portrait-face {
@@ -1101,72 +1104,31 @@ section, header, footer, main, aside, .container {
   object-fit: cover;
   object-position: center 20%;
   display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .hero-portrait-face.back {
   transform: rotateY(180deg);
   background:
-    radial-gradient(circle at 50% 25%, rgba(255, 92, 26, 0.28), transparent 60%),
-    #120C09;
+    radial-gradient(circle at 50% 42%, rgba(255, 92, 26, 0.28), transparent 62%),
+    #110B08;
   border-color: rgba(255, 92, 26, 0.45);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  padding: 28px 22px;
-  gap: 10px;
 }
 
-.hpf-back-logo {
-  width: 96px;
-  height: 96px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 92, 26, 0.4);
-  box-shadow: 0 14px 36px rgba(255, 92, 26, 0.22);
-  margin-bottom: 6px;
-}
-
-.hpf-back-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-light);
-}
-
-.hpf-back-name {
-  font-size: 22px;
-  font-weight: 700;
+.hpf-back-wordmark {
+  font-size: clamp(64px, 7.5vw, 92px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   color: var(--ink-light);
-  line-height: 1.2;
+  line-height: 1;
 }
 
-.hpf-back-role {
-  font-size: 13px;
-  color: var(--ink-muted);
-  margin-bottom: 6px;
-}
-
-.hpf-back-stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.hpf-back-stats span {
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 11.5px;
-  color: var(--ink-light);
-}
-
-.hpf-back-stats strong {
-  color: var(--accent-light);
+.hpf-back-wordmark span {
+  color: var(--accent);
 }
 
 .hero-portrait-tag {
