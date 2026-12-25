@@ -311,6 +311,9 @@ if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    const botcheck = contactForm.querySelector('[name="botcheck"]');
+    if (botcheck && botcheck.checked) return;
+
     const name = contactForm.querySelector('[name="name"]').value.trim();
     const email = contactForm.querySelector('[name="email"]').value.trim();
     const subject = contactForm.querySelector('[name="subject"]').value.trim();
