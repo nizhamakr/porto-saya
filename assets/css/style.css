@@ -2809,13 +2809,7 @@ section, header, footer, main, aside, .container {
     padding: 22px;
     gap: 20px;
   }
-  .work-gallery {
-  margin-top: 4px;
-  margin-bottom: 0;
-  aspect-ratio: 16 / 9;
-}
-
-.work-details {
+  .work-details {
     padding-left: 0;
     padding-top: 18px;
     border-left: none;
