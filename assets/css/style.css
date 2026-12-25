@@ -1766,6 +1766,8 @@ section, header, footer, main, aside, .container {
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 26px;
+  display: flex;
+  flex-direction: column;
   transition: var(--transition);
 }
 .org-card:hover {
@@ -1860,6 +1862,34 @@ section, header, footer, main, aside, .container {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-light);
+}
+
+.org-gallery {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: #140E0B;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  margin-top: auto;
+  margin-bottom: 16px;
+}
+
+.org-gallery .pss-img {
+  object-fit: cover;
+  object-position: center 28%;
+}
+.org-gallery .pss-img.pos-top {
+  object-position: center 16%;
+}
+.org-gallery .pss-img.pos-low {
+  object-position: center 80%;
+}
+.org-gallery .pss-img.contain-light {
+  object-fit: contain;
+  object-position: center;
+  background: #FFFFFF;
+  padding: 8px;
 }
 
 .org-desc {

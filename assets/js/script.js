@@ -245,6 +245,27 @@ function goToSlide(i) { setProjectSlider(1, i); }
 function slideProject2(dir) { stepProjectSlider(2, dir); }
 function goToSlide2(i) { setProjectSlider(2, i); }
 
+// Generic landscape gallery slider for Organization & Committee cards
+document.querySelectorAll('[data-doc-slider]').forEach((gallery) => {
+  const track = gallery.querySelector('.pss-track');
+  const slidesCount = track ? track.children.length : 0;
+  if (!track || slidesCount < 2) return;
+
+  let index = 0;
+  const dots = gallery.querySelectorAll('.pss-dot');
+  const prevBtn = gallery.querySelector('.pss-prev');
+  const nextBtn = gallery.querySelector('.pss-next');
+
+  const update = () => {
+    track.style.transform = `translateX(-${index * 100}%)`;
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+  };
+
+  if (prevBtn) prevBtn.addEventListener('click', () => { index = (index - 1 + slidesCount) % slidesCount; update(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { index = (index + 1) % slidesCount; update(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { index = i; update(); }));
+});
+
 // ===========================
 // LIGHTBOX
 // ===========================
