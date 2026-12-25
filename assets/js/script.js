@@ -465,8 +465,17 @@ if (bgMusic && soundToggle && soundLabel) {
     }
   };
 
+  const scrollToHeroTop = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
   const dismissIntro = () => {
+    document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
+    scrollToHeroTop();
+    requestAnimationFrame(scrollToHeroTop);
     if (!introOverlay) return;
     introOverlay.classList.add('is-hidden');
     setTimeout(() => {
@@ -482,12 +491,19 @@ if (bgMusic && soundToggle && soundLabel) {
 
   // Skip intro automatically if returning from contact form redirect (?sent=1)
   if (params.has('sent') && introOverlay) {
+    document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
     introOverlay.style.display = 'none';
     introOverlay.classList.add('is-hidden');
     updateSoundUI(false);
     gestureEvents.forEach((evt) => document.addEventListener(evt, unlockOnGesture));
   } else if (introOverlay && enterWithSoundBtn && enterMutedBtn) {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    document.documentElement.classList.add('intro-locked');
+    scrollToHeroTop();
+
     enterWithSoundBtn.addEventListener('click', () => {
       userMuted = false;
       tryStartAudio();
@@ -503,6 +519,7 @@ if (bgMusic && soundToggle && soundLabel) {
       dismissIntro();
     });
   } else {
+    document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
     tryStartAudio();
     gestureEvents.forEach((evt) => document.addEventListener(evt, unlockOnGesture));
