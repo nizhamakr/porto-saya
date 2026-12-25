@@ -365,6 +365,54 @@ if (introStage && introOverlay) {
   });
 }
 
+// Continuous clockwise orbital wheel rotation for Intro Showcase Cards
+const introFan = document.getElementById('introFan');
+const fanCards = introFan ? Array.from(introFan.querySelectorAll('.intro-fan-card')) : [];
+let orbitRunning = true;
+
+if (introFan && fanCards.length > 0 && !params.has('sent')) {
+  const STEP_DEG = 24;
+  const TOTAL_DEG = fanCards.length * STEP_DEG;
+  const HALF_DEG = TOTAL_DEG / 2;
+  let orbitDeg = -STEP_DEG * 2; // Start with portrait card front-and-center
+  let lastTime = performance.now();
+
+  const tickOrbit = (now) => {
+    if (!orbitRunning) return;
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    orbitDeg = (orbitDeg + 11 * dt) % TOTAL_DEG;
+
+    const vw = window.innerWidth;
+    const radius = vw <= 520 ? Math.max(230, vw * 0.62) : Math.min(540, Math.max(300, vw * 0.42));
+    const maxVisible = vw <= 520 ? 58 : 74;
+    const fadeStart = vw <= 520 ? 32 : 48;
+
+    fanCards.forEach((card, i) => {
+      let deg = ((i * STEP_DEG + orbitDeg) % TOTAL_DEG + TOTAL_DEG) % TOTAL_DEG;
+      if (deg >= HALF_DEG) deg -= TOTAL_DEG;
+
+      const absDeg = Math.abs(deg);
+      const rad = (deg * Math.PI) / 180;
+      const x = radius * Math.sin(rad);
+      const y = radius * (1 - Math.cos(rad)) - 8;
+
+      let opacity = 1;
+      if (absDeg > fadeStart) {
+        opacity = Math.max(0, 1 - (absDeg - fadeStart) / (maxVisible - fadeStart));
+      }
+
+      card.style.opacity = opacity.toFixed(3);
+      card.style.zIndex = String(Math.round(60 - absDeg));
+      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${deg.toFixed(2)}deg)`;
+    });
+
+    requestAnimationFrame(tickOrbit);
+  };
+
+  requestAnimationFrame(tickOrbit);
+}
+
 if (bgMusic && soundToggle && soundLabel) {
   let userMuted = false;
   let audioAvailable = true;
@@ -472,6 +520,7 @@ if (bgMusic && soundToggle && soundLabel) {
   };
 
   const dismissIntro = () => {
+    orbitRunning = false;
     document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
     scrollToHeroTop();
