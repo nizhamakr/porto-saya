@@ -341,8 +341,10 @@ if (contactForm && formStatus) {
     try {
       const formData = new FormData();
       formData.append('access_key', web3Key);
+      formData.append('from_name', `${name} (Portfolio)`);
       formData.append('name', name);
       formData.append('email', email);
+      formData.append('replyto', email);
       formData.append('subject', `Portfolio Contact: ${subject}`);
       formData.append('message', message);
 
