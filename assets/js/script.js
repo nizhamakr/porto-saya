@@ -440,10 +440,11 @@ const fanCards = introFan ? Array.from(introFan.querySelectorAll('.intro-fan-car
 let orbitRunning = true;
 
 if (introFan && fanCards.length > 0 && !params.has('sent')) {
-  const STEP_DEG = 24;
+  const STEP_DEG = 25;
   const TOTAL_DEG = fanCards.length * STEP_DEG;
   const HALF_DEG = TOTAL_DEG / 2;
-  let orbitDeg = -STEP_DEG * 2; // Start with portrait card front-and-center
+  const portraitIndex = Math.max(0, fanCards.findIndex((c) => c.classList.contains('intro-fan-card--portrait')));
+  let orbitDeg = -STEP_DEG * portraitIndex; // Start with portrait card front-and-center
   let lastTime = performance.now();
 
   const tickOrbit = (now) => {
