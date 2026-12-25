@@ -347,6 +347,7 @@ if (contactForm && formStatus) {
 // INTRO THUMBNAIL + BACKGROUND AUDIO (MUTE TOGGLE)
 // ===========================
 const introOverlay = document.getElementById('introOverlay');
+const introStage = document.getElementById('introStage');
 const enterWithSoundBtn = document.getElementById('enterWithSound');
 const enterMutedBtn = document.getElementById('enterMuted');
 const bgMusic = document.getElementById('bgMusic');
@@ -354,10 +355,60 @@ const soundToggle = document.getElementById('soundToggle');
 const soundLabel = document.getElementById('soundLabel');
 const soundIcon = document.getElementById('soundIcon');
 
+if (introStage && introOverlay) {
+  introOverlay.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 28;
+    const y = (e.clientY / window.innerHeight - 0.5) * 18;
+    introStage.style.setProperty('--px', `${x.toFixed(1)}px`);
+    introStage.style.setProperty('--py', `${y.toFixed(1)}px`);
+  });
+}
+
 if (bgMusic && soundToggle && soundLabel) {
   let userMuted = false;
   let audioAvailable = true;
   bgMusic.volume = 0.45;
+
+  let mediaSessionReady = false;
+
+  const setupMediaSession = () => {
+    if (!('mediaSession' in navigator) || mediaSessionReady) return;
+    mediaSessionReady = true;
+    const artworkUrl = new URL('assets/images/logo-naf.png', window.location.href).href;
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'Portfolio Soundtrack',
+      artist: 'Nizham Akram Faqih',
+      album: 'Public Relations & Partnerships',
+      artwork: [
+        { src: artworkUrl, sizes: '512x512', type: 'image/png' },
+      ],
+    });
+
+    try {
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (!audioAvailable) return;
+        userMuted = false;
+        bgMusic.muted = false;
+        bgMusic.play().then(() => updateSoundUI(true)).catch(() => updateSoundUI(false));
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        userMuted = true;
+        bgMusic.muted = true;
+        bgMusic.pause();
+        updateSoundUI(false);
+      });
+      navigator.mediaSession.setActionHandler('stop', () => {
+        userMuted = true;
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+        updateSoundUI(false);
+      });
+    } catch (_) {
+      // Some browsers omit optional action handlers
+    }
+  };
 
   const updateSoundUI = (playing) => {
     soundToggle.classList.toggle('is-playing', playing && !userMuted);
@@ -376,6 +427,11 @@ if (bgMusic && soundToggle && soundLabel) {
       soundLabel.textContent = 'MUTED';
     } else {
       soundLabel.textContent = playing ? 'SOUND ON · MUTE' : 'PLAY SOUND';
+    }
+
+    if ('mediaSession' in navigator) {
+      setupMediaSession();
+      navigator.mediaSession.playbackState = playing && !userMuted ? 'playing' : 'paused';
     }
   };
 
@@ -463,6 +519,16 @@ if (bgMusic && soundToggle && soundLabel) {
       bgMusic.muted = true;
       bgMusic.pause();
       updateSoundUI(false);
+    }
+  });
+
+  // Cleanly stop playback and clear Dynamic Island state when closing/leaving the page
+  window.addEventListener('pagehide', () => {
+    if (!bgMusic.paused) {
+      bgMusic.pause();
+    }
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'none';
     }
   });
 }
