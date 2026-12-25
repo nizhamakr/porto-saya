@@ -1877,13 +1877,16 @@ section, header, footer, main, aside, .container {
 
 .org-gallery .pss-img {
   object-fit: cover;
-  object-position: center 28%;
+  object-position: center center;
 }
 .org-gallery .pss-img.pos-top {
-  object-position: center 16%;
+  object-position: center 20%;
+}
+.org-gallery .pss-img.pos-face {
+  object-position: center 45%;
 }
 .org-gallery .pss-img.pos-low {
-  object-position: center 80%;
+  object-position: center 84%;
 }
 .org-gallery .pss-img.contain-light {
   object-fit: contain;
