@@ -1271,7 +1271,7 @@ section, header, footer, main, aside, .container {
   object-position: center 22%;
 }
 .slide-2 {
-  object-position: center 42%;
+  object-position: center 35%;
   transform: scale(1);
   transform-origin: center center;
 }
