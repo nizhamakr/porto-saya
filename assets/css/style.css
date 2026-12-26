@@ -120,9 +120,9 @@ body.intro-locked {
   left: 50%;
   transform: translateX(-50%);
   width: clamp(92px, 11vw, 155px);
-  background: linear-gradient(180deg, #FF5C1A 0%, #DF460B 100%);
+  background: linear-gradient(180deg, #FF5C1A 0%, #DF460B 66%, rgba(223, 70, 11, 0) 100%);
   border-radius: 3px;
-  box-shadow: 0 18px 60px rgba(255, 92, 26, 0.34);
+  box-shadow: none;
   z-index: 1;
   animation: pillarDrop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -320,6 +320,9 @@ body.intro-locked {
 .ifc-head {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -560,10 +563,21 @@ body.intro-locked {
   }
   .intro-fan {
     height: 196px;
+    margin-top: 14px;
   }
   .intro-fan-card {
     width: clamp(112px, 29vw, 132px);
     padding: 10px;
+  }
+  .ifc-head {
+    font-size: 7.5px;
+    letter-spacing: 0.05em;
+  }
+  .ifc-foot strong {
+    font-size: 13px;
+  }
+  .ifc-foot span {
+    font-size: 7.5px;
   }
   .intro-fan-card--portrait {
     padding: 0;
@@ -1257,9 +1271,9 @@ section, header, footer, main, aside, .container {
   object-position: center 22%;
 }
 .slide-2 {
-  object-position: center 45%;
-  transform: scale(1.18);
-  transform-origin: center 45%;
+  object-position: center 42%;
+  transform: scale(1);
+  transform-origin: center center;
 }
 
 .avatar-badge {
@@ -1780,6 +1794,7 @@ section, header, footer, main, aside, .container {
   display: flex;
   gap: 14px;
   align-items: flex-start;
+  min-height: 108px;
   margin-bottom: 18px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
@@ -1871,8 +1886,8 @@ section, header, footer, main, aside, .container {
   background: #140E0B;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  margin-top: auto;
-  margin-bottom: 16px;
+  margin-top: 0;
+  margin-bottom: 18px;
 }
 
 .org-gallery .pss-img {
@@ -1899,6 +1914,7 @@ section, header, footer, main, aside, .container {
   font-size: 13.5px;
   color: var(--ink-muted);
   line-height: 1.7;
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
@@ -2803,6 +2819,10 @@ section, header, footer, main, aside, .container {
   .journey-grid,
   .contact-wrapper {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .org-header {
+    min-height: auto;
   }
 
   .work-card {
