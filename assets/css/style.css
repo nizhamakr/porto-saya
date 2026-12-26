@@ -1014,7 +1014,7 @@ section, header, footer, main, aside, .container {
   margin-top: 20px;
 }
 
-/* Hero Bento Stats (Cream + Glass tiles) */
+/* Hero Bento Stats (Cream + Ember Orange tiles) */
 .hero-stats-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1028,11 +1028,20 @@ section, header, footer, main, aside, .container {
   flex-direction: column;
   justify-content: space-between;
   min-height: 112px;
+  border: 1px solid transparent;
+  transition: var(--transition);
 }
 
 .hero-stat-tile.cream {
   background: var(--surface-cream);
   color: var(--ink-dark);
+}
+
+.hero-stat-tile.orange {
+  background: linear-gradient(155deg, #FF6D2E, #E2480B);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 32px rgba(255, 92, 26, 0.26);
+  color: #FFFFFF;
 }
 
 .hero-stat-tile.glass {
@@ -1052,7 +1061,7 @@ section, header, footer, main, aside, .container {
 .hero-stat-label {
   font-size: 11.5px;
   line-height: 1.35;
-  opacity: 0.78;
+  opacity: 0.85;
 }
 
 /* Hero Right Portrait (Interactive Drag-to-Spin 360deg Double-Sided Card) */
